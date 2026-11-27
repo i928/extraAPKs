@@ -10,7 +10,7 @@ OUTPUT_DIR="extra-apps"
 # property of the specific binary, not the device or build config, so it will
 # reproduce identically anywhere these same APKs are built. dex_preopt must be
 # disabled for these or the whole ninja build aborts.
-DEX_PREOPT_DISABLED=("freenovel" "sogou" "Gboard" "message" "kasa" "reddit" "tether" "messenger" "MGC" )
+DEX_PREOPT_DISABLED=("freenovel" "sogou" "Gboard" "message" "kasa" "reddit" "tether" "messenger" )
 
 # Per-module overrides for properties that can't be derived from the APK itself
 # (policy decisions, not manifest facts).
@@ -37,10 +37,14 @@ DEX_PREOPT_DISABLED=("freenovel" "sogou" "Gboard" "message" "kasa" "reddit" "tet
 # every "Save as" and folder picker failed (ActivityNotFoundException). The
 # role is systemOnly, so a user-app File Manager+ never competes for it.
 declare -A OVERRIDES_APPS=(["Gboard"]="LatinIME" ["message"]="messaging")
-# MGC (sunfish/ only): BSG's Pixel GCam port 9.4.103 V41 replaces LineageOS
-# Aperture and the two modules Aperture pulls in (2026-11-27): the Lens launcher
-# stub that forwards to it and the overlay pointing the QR scanner at it.
-OVERRIDES_APPS[MGC]="Aperture ApertureLensLauncher ApertureFrameworksBaseOverlay"
+# GoogleCamera (sunfish/ only, 2026-11-27): Google's own Camera 8.7.250
+# (65822832, Google signer f0fd6c5b...), the 10-split set pulled from a stock
+# Pixel 4 XL. Last line that still lists sunfish (Play's 10.3 refuses the 4a:
+# "Device is not recognized"; Pixel 3 already refused by 8.7). Its libs are
+# stored uncompressed with extractNativeLibs=false, so no jni-libs needed.
+# BSG MGC 9.4 V41 was dropped: as a non-updated system app it calls pairip
+# bytecode assets the mod stripped (crash on every camera close).
+OVERRIDES_APPS[GoogleCamera]="Aperture ApertureLensLauncher ApertureFrameworksBaseOverlay"
 
 # SysUpd_<module> (crosshatch/ only): the current Play version of a Google
 # system app, replacing the ROM's older copy of the same package, module
