@@ -37,6 +37,9 @@ DEX_PREOPT_DISABLED=("freenovel" "sogou" "Gboard" "message" "kasa" "reddit" "tet
 # every "Save as" and folder picker failed (ActivityNotFoundException). The
 # role is systemOnly, so a user-app File Manager+ never competes for it.
 declare -A OVERRIDES_APPS=(["Gboard"]="LatinIME" ["message"]="messaging")
+# GoogleCamera (crosshatch/: 8.4.600 since 2026-11-27, Google-signed 8 splits
+# from the phone; 8.7 already refuses the Pixel 3 "unsupported device". Needs the
+# hardware/lineage/interfaces AIDL camera fixes a63dd49 + 8ce530f.)
 # GoogleCamera (sunfish/ only, 2026-11-27): Google's own Camera 8.7.250
 # (65822832, Google signer f0fd6c5b...), the 10-split set pulled from a stock
 # Pixel 4 XL. Last line that still lists sunfish (Play's 10.3 refuses the 4a:
