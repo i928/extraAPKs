@@ -50,6 +50,7 @@ TREES=(
 # not be, so touch the changed files in that case.
 declare -A TREE_VARIANT=(
     [/home/android/lin23/device/google/crosshatch/prebuilts/extra-apps]=crosshatch
+    [/home/android/lin23/device/google/sunfish/prebuilts/extra-apps]=sunfish
 )
 off_of() { local v=${TREE_VARIANT[$1]:-}; if [ -n "$v" ]; then echo "$OFF-$v"; else echo "$OFF"; fi; }
 VARIANTS=($(printf '%s\n' "${TREE_VARIANT[@]}" | sort -u))

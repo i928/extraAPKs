@@ -10,7 +10,7 @@ OUTPUT_DIR="extra-apps"
 # property of the specific binary, not the device or build config, so it will
 # reproduce identically anywhere these same APKs are built. dex_preopt must be
 # disabled for these or the whole ninja build aborts.
-DEX_PREOPT_DISABLED=("freenovel" "sogou" "Gboard" "message" "kasa" "reddit" "tether" "messenger" )
+DEX_PREOPT_DISABLED=("freenovel" "sogou" "Gboard" "message" "kasa" "reddit" "tether" "messenger" "MGC" )
 
 # Per-module overrides for properties that can't be derived from the APK itself
 # (policy decisions, not manifest facts).
@@ -37,6 +37,10 @@ DEX_PREOPT_DISABLED=("freenovel" "sogou" "Gboard" "message" "kasa" "reddit" "tet
 # every "Save as" and folder picker failed (ActivityNotFoundException). The
 # role is systemOnly, so a user-app File Manager+ never competes for it.
 declare -A OVERRIDES_APPS=(["Gboard"]="LatinIME" ["message"]="messaging")
+# MGC (sunfish/ only): BSG's Pixel GCam port 9.4.103 V41 replaces LineageOS
+# Aperture and the two modules Aperture pulls in (2026-11-27): the Lens launcher
+# stub that forwards to it and the overlay pointing the QR scanner at it.
+OVERRIDES_APPS[MGC]="Aperture ApertureLensLauncher ApertureFrameworksBaseOverlay"
 
 # SysUpd_<module> (crosshatch/ only): the current Play version of a Google
 # system app, replacing the ROM's older copy of the same package, module
@@ -212,7 +216,7 @@ extract_jni_libs() {
 #     excluded/build_apks_from_splits.py. Only a STRICTLY newer version replaces a
 #     /data copy on a phone that has one. Space is tight: about 250 MB was left in
 #     crosshatch's dynamic partitions (~/ksu/crosshatch-performance-scope.md).
-VARIANTS=(crosshatch)
+VARIANTS=(crosshatch sunfish)
 
 module_of() { local b; b=$(basename -- "$1"); b=${b%.*}; echo "$b" | sed -e 's/[^a-zA-Z0-9_]/_/g'; }
 
@@ -394,7 +398,9 @@ for apk in "${IN[@]}"; do
 
     overrides_line=""
     if [ -n "${OVERRIDES_APPS[$module_name]:-}" ]; then
-        overrides_line=$'\n    overrides: ["'"${OVERRIDES_APPS[$module_name]}"'"],'
+        # space-separated list of modules -> overrides: ["a", "b"]
+        ov="${OVERRIDES_APPS[$module_name]}"
+        overrides_line=$'\n    overrides: ["'"${ov// /\", \"}"'"],'
     fi
 
     multilib_line=""
@@ -477,7 +483,9 @@ for apkset in "${IN[@]}"; do
 
     overrides_line=""
     if [ -n "${OVERRIDES_APPS[$module_name]:-}" ]; then
-        overrides_line=$'\n    overrides: ["'"${OVERRIDES_APPS[$module_name]}"'"],'
+        # space-separated list of modules -> overrides: ["a", "b"]
+        ov="${OVERRIDES_APPS[$module_name]}"
+        overrides_line=$'\n    overrides: ["'"${ov// /\", \"}"'"],'
     fi
 
     cat << EOF >> "$OUTPUT_DIR/prebuilt/Android.bp"
