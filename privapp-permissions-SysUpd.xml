@@ -8,13 +8,18 @@
   an unlisted platform permission makes system_server throw at boot. As /data
   updates they hold these already (updated system apps need no allowlist), so
   this keeps them as they run today. Generated 2026-11-10 from aapt2 dump
-  permissions vs the phone's privapp-permissions xml.
+  permissions vs the phone's privapp-permissions xml. 2026-12-03: also covers
+  sunfish (~/extraAPKs/sunfish/ SysUpd_*), plus the permissions the 12-03
+  versions added on either phone.
 -->
 <permissions>
     <privapp-permissions package="com.google.android.apps.carrier.carrierwifi">
         <permission name="android.permission.WIFI_SET_DEVICE_MOBILITY_STATE"/>
     </privapp-permissions>
     <privapp-permissions package="com.google.android.apps.restore">
+        <permission name="com.google.android.setupwizard.READ_DEVICE_ORIGIN"/>
+        <permission name="com.google.android.setupwizard.SETUP_PROGRESS_SERVICE"/>
+        <permission name="com.google.android.setupwizard.WRITE_DEVICE_ORIGIN"/>
         <permission name="android.permission.ACCESS_LAUNCHER_DATA"/>
         <permission name="android.permission.GET_ACCOUNTS_PRIVILEGED"/>
         <permission name="android.permission.MODIFY_PHONE_STATE"/>
@@ -28,6 +33,7 @@
         <permission name="android.permission.WRITE_SECURE_SETTINGS"/>
     </privapp-permissions>
     <privapp-permissions package="com.google.android.euicc">
+        <permission name="com.qualcomm.permission.USE_QCRIL_MSG_TUNNEL"/>
         <permission name="android.permission.CONNECTIVITY_USE_RESTRICTED_NETWORKS"/>
         <permission name="android.permission.MANAGE_SUBSCRIPTION_PLANS"/>
         <permission name="android.permission.READ_NETWORK_USAGE_HISTORY"/>
@@ -35,6 +41,8 @@
         <permission name="android.permission.REAL_GET_TASKS"/>
     </privapp-permissions>
     <privapp-permissions package="com.google.android.projection.gearhead">
+        <permission name="android.permission.GET_ROLE_HOLDERS"/>
+        <permission name="com.google.android.finsky.permission.GEARHEAD_SERVICE"/>
         <permission name="android.permission.POWER_SAVER"/>
         <permission name="android.permission.TETHER_PRIVILEGED"/>
         <permission name="android.permission.MANAGE_USERS"/>

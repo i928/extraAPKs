@@ -41,6 +41,8 @@ TREES=(
     /home/android/lin23/device/xiaomi/lmi/extra-apps
     /home/android/lin23/device/google/crosshatch/prebuilts/extra-apps
     /home/android/lin23/device/google/sunfish/prebuilts/extra-apps
+    /home/android/lin24/device/google/crosshatch/prebuilts/extra-apps
+    /home/android/lin24/device/google/sunfish/prebuilts/extra-apps
 )
 
 # Trees that take a device variant of the apps (run.sh VARIANTS): they link
@@ -51,6 +53,8 @@ TREES=(
 declare -A TREE_VARIANT=(
     [/home/android/lin23/device/google/crosshatch/prebuilts/extra-apps]=crosshatch
     [/home/android/lin23/device/google/sunfish/prebuilts/extra-apps]=sunfish
+    [/home/android/lin24/device/google/crosshatch/prebuilts/extra-apps]=crosshatch
+    [/home/android/lin24/device/google/sunfish/prebuilts/extra-apps]=sunfish
 )
 off_of() { local v=${TREE_VARIANT[$1]:-}; if [ -n "$v" ]; then echo "$OFF-$v"; else echo "$OFF"; fi; }
 VARIANTS=($(printf '%s\n' "${TREE_VARIANT[@]}" | sort -u))
@@ -105,7 +109,7 @@ if pgrep -f "$BUILD_RE" >/dev/null 2>&1; then
 fi
 
 # A copy that is not in TREES never gets republished and silently goes stale.
-for root in /home/android/evo-11.9 /home/android/lin22 /home/android/lin23; do
+for root in /home/android/evo-11.9 /home/android/lin22 /home/android/lin23 /home/android/lin24; do
     find -L "$root/device" -mindepth 3 -maxdepth 4 -type d -name extra-apps 2>/dev/null
 done | while read -r found; do
     listed=0
@@ -158,6 +162,17 @@ for d in "${TREES[@]}"; do
         rsync -a --delete "$o/" "$d/"
         echo "  copied (other filesystem): $d"
     fi
+done
+
+# Android 17 trees: soong refuses any Android.mk under device/google/ (androidmk_denylist.go),
+# and their BoardConfig already adds extra-apps/sepolicy to BOARD_(VENDOR_)SEPOLICY_DIRS, so drop
+# the generated sepolicy/Android.mk there (only the link is removed; other trees keep it).
+NO_ANDROIDMK_TREES=(
+    /home/android/lin24/device/google/crosshatch/prebuilts/extra-apps
+    /home/android/lin24/device/google/sunfish/prebuilts/extra-apps
+)
+for d in "${NO_ANDROIDMK_TREES[@]}"; do
+    [ -f "$d/sepolicy/Android.mk" ] && rm -f "$d/sepolicy/Android.mk" && echo "  no Android.mk (A17): $d"
 done
 
 # UAPI-2 trees: own copy (not a hardlink) of the 3.3 manager under the shared name.

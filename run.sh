@@ -49,20 +49,22 @@ declare -A OVERRIDES_APPS=(["Gboard"]="LatinIME" ["message"]="messaging")
 # bytecode assets the mod stripped (crash on every camera close).
 OVERRIDES_APPS[GoogleCamera]="Aperture ApertureLensLauncher ApertureFrameworksBaseOverlay"
 
-# SysUpd_<module> (crosshatch/ only): the current Play version of a Google
+# SysUpd_<module> (crosshatch/ and sunfish/): the current Play version of a Google
 # system app, replacing the ROM's older copy of the same package, module
-# <module> from vendor/google/crosshatch or vendor/gapps (2026-11-10, phase 1 in
-# ~/ksu/crosshatch-performance-scope.md). Each overrides that module, keeps its
+# <module> from vendor/google/<device> or vendor/gapps (crosshatch 2026-11-10,
+# phase 1 in ~/ksu/crosshatch-performance-scope.md; sunfish 2026-12-03, pulled
+# from the phone so both devices preinstall the same app set). Each overrides that module, keeps its
 # priv-app status, and the platform permissions the newer versions request
 # beyond the ROM allowlists are in privapp-permissions-SysUpd.xml.
 declare -A PRIVILEGED_APPS=()
 for m in MobileFeliCaMenuMainApp MobileFeliCaSettingApp MobileFeliCaClient \
          MobileFeliCaWebPluginBoot PixelCameraServicesCrosshatch talkback \
-         SpeechServicesByGoogle; do
+         SpeechServicesByGoogle PixelCameraServicesSunfish; do
     OVERRIDES_APPS[SysUpd_$m]=$m
 done
 for m in CarrierServices CarrierWifi EuiccGoogle DeviceIntelligenceNetworkPrebuilt \
-         GoogleRestore Wellbeing AndroidAutoStub DevicePersonalizationPrebuiltPixel3; do
+         GoogleRestore Wellbeing AndroidAutoStub DevicePersonalizationPrebuiltPixel3 \
+         DevicePersonalizationPrebuiltPixel4; do
     OVERRIDES_APPS[SysUpd_$m]=$m
     PRIVILEGED_APPS[SysUpd_$m]=1
 done
