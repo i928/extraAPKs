@@ -253,6 +253,10 @@ for d in "${TREES[@]}"; do
         else
             echo "  !! DIFFERS  $d"; fail=1
         fi
+    elif [[ " ${NO_ANDROIDMK_TREES[*]} " == *" $d "* ]] &&
+         diff -rq --exclude=Android.mk "$d" "$o" >/dev/null 2>&1 &&
+         [ ! -e "$d/sepolicy/Android.mk" ]; then
+        echo "  IDENTICAL  $d${TREE_VARIANT[$d]:+  ($o)}  (no sepolicy/Android.mk, A17)"
     elif diff -rq "$d" "$o" >/dev/null 2>&1; then
         echo "  IDENTICAL  $d${TREE_VARIANT[$d]:+  ($o)}"
     else
