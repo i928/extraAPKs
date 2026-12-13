@@ -59,7 +59,7 @@ OVERRIDES_APPS[GoogleCamera]="Aperture ApertureLensLauncher ApertureFrameworksBa
 declare -A PRIVILEGED_APPS=()
 for m in MobileFeliCaMenuMainApp MobileFeliCaSettingApp MobileFeliCaClient \
          MobileFeliCaWebPluginBoot PixelCameraServicesCrosshatch talkback \
-         SpeechServicesByGoogle PixelCameraServicesSunfish; do
+         SpeechServicesByGoogle PixelCameraServicesSunfish PixelCameraServicesCoral; do
     OVERRIDES_APPS[SysUpd_$m]=$m
 done
 for m in CarrierServices CarrierWifi EuiccGoogle DeviceIntelligenceNetworkPrebuilt \
@@ -246,7 +246,12 @@ extract_jni_libs() {
 #     excluded/build_apks_from_splits.py. Only a STRICTLY newer version replaces a
 #     /data copy on a phone that has one. Space is tight: about 250 MB was left in
 #     crosshatch's dynamic partitions (~/ksu/crosshatch-performance-scope.md).
-VARIANTS=(crosshatch sunfish)
+#   coral/: sunfish's set (2026-12-13): GoogleCamera 8.7.250 came from a stock
+#     Pixel 4 XL and DevicePersonalizationPrebuiltPixel4 is the Pixel 4 module, so
+#     both fit; SysUpd_PixelCameraServicesCoral is sunfish's Play copy of the same
+#     package/signer (com.google.android.apps.camera.services, 231929 > coral's 716)
+#     renamed to override coral's PixelCameraServicesCoral.
+VARIANTS=(crosshatch sunfish coral)
 
 module_of() { local b; b=$(basename -- "$1"); b=${b%.*}; echo "$b" | sed -e 's/[^a-zA-Z0-9_]/_/g'; }
 

@@ -41,6 +41,7 @@ TREES=(
     /home/android/lin23/device/google/sunfish/prebuilts/extra-apps
     /home/android/lin24/device/google/crosshatch/prebuilts/extra-apps
     /home/android/lin24/device/google/sunfish/prebuilts/extra-apps
+    /home/android/lin24/device/google/coral/prebuilts/extra-apps
 )
 
 # Trees that take a device variant of the apps (run.sh VARIANTS): they link
@@ -53,6 +54,7 @@ declare -A TREE_VARIANT=(
     [/home/android/lin23/device/google/sunfish/prebuilts/extra-apps]=sunfish
     [/home/android/lin24/device/google/crosshatch/prebuilts/extra-apps]=crosshatch
     [/home/android/lin24/device/google/sunfish/prebuilts/extra-apps]=sunfish
+    [/home/android/lin24/device/google/coral/prebuilts/extra-apps]=coral
 )
 off_of() { local v=${TREE_VARIANT[$1]:-}; if [ -n "$v" ]; then echo "$OFF-$v"; else echo "$OFF"; fi; }
 VARIANTS=($(printf '%s\n' "${TREE_VARIANT[@]}" | sort -u))
@@ -167,6 +169,7 @@ done
 NO_ANDROIDMK_TREES=(
     /home/android/lin24/device/google/crosshatch/prebuilts/extra-apps
     /home/android/lin24/device/google/sunfish/prebuilts/extra-apps
+    /home/android/lin24/device/google/coral/prebuilts/extra-apps
 )
 for d in "${NO_ANDROIDMK_TREES[@]}"; do
     [ -f "$d/sepolicy/Android.mk" ] && rm -f "$d/sepolicy/Android.mk" && echo "  no Android.mk (A17): $d"
