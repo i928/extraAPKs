@@ -10,7 +10,7 @@ OUTPUT_DIR="extra-apps"
 # property of the specific binary, not the device or build config, so it will
 # reproduce identically anywhere these same APKs are built. dex_preopt must be
 # disabled for these or the whole ninja build aborts.
-DEX_PREOPT_DISABLED=("freenovel" "sogou" "Gboard" "message" "kasa" "reddit" "tether" "messenger" )
+DEX_PREOPT_DISABLED=("freenovel" "sogou" "Gboard" "message" "kasa" "reddit" "tether" "messenger" "Hail" )
 
 # Per-module overrides for properties that can't be derived from the APK itself
 # (policy decisions, not manifest facts).
@@ -68,13 +68,34 @@ for m in CarrierServices CarrierWifi EuiccGoogle DeviceIntelligenceNetworkPrebui
     OVERRIDES_APPS[SysUpd_$m]=$m
     PRIVILEGED_APPS[SysUpd_$m]=1
 done
+# Gapps (2026-12-04): MindTheGapps cinnamonbun (A17) is still 17_202606, so the
+# ROM's own Google app / Play Store / Partner Setup / Play services were months old
+# and a /data rollback fell back to them. Current Play versions from the phones
+# (~/extraAPKs/Gapps/<device>/<pkg>, .apks via excluded/build_apks_from_splits.py).
+# Play services lives in the com.google.android.gmssystem.prodvic APEX on lin24/A17
+# and is the GmsCore priv-app on lin23/A16 -- SysUpd_GmsCore overrides both names
+# (overrides only filter PRODUCT_PACKAGES, an absent name is ignored). The APEX's
+# own privapp allowlist + preinstalled-packages config move to
+# privapp-permissions-SysUpd-gapps.xml.
+for m in Velvet Phonesky GooglePartnerSetup; do
+    OVERRIDES_APPS[SysUpd_$m]=$m
+    PRIVILEGED_APPS[SysUpd_$m]=1
+done
+OVERRIDES_APPS[SysUpd_GmsCore]="com.google.android.gmssystem.prodvic GmsCore"
+PRIVILEGED_APPS[SysUpd_GmsCore]=1
+# Hail (2026-12-12): privileged system app per upstream README (Android.bp example:
+# privileged, dex_preopt off, presigned/preprocessed, privapp-permissions xml), so
+# its "Privileged System App" mode can force-stop/disable apps without root/Shizuku.
+PRIVILEGED_APPS[Hail]=1
 
 # Modules needing a /product/etc/permissions/privapp-permissions-*.xml allowlist
 # (required for ANY privileged app requesting signature|privileged permissions --
 # without this the permissions are silently denied even if privileged:true).
 # Maps module name -> xml filename in this directory.
 declare -A PRIVAPP_PERMISSIONS_XML=(["Gboard"]="privapp-permissions-gboard.xml"
-    ["SysUpd_EuiccGoogle"]="privapp-permissions-SysUpd.xml")
+    ["SysUpd_EuiccGoogle"]="privapp-permissions-SysUpd.xml"
+    ["SysUpd_GmsCore"]="privapp-permissions-SysUpd-gapps.xml"
+    ["Hail"]="privapp-permissions-hail.xml")
 # NOTE: compile_multilib has no effect on android_app_import (no compilation happens for a
 # prebuilt import -- confirmed 2026-08-27 while diagnosing MtManager, which still crashed
 # with this set). Kept only for Gboard since it's part of the already-confirmed-working
@@ -634,13 +655,13 @@ LOG=/data/adb/ksu-autoinstall.log
 [ -d "$SRC" ] || exit 0
 
 # /data/media/0 is file-based-encrypted until user 0 unlocks, and Download
-# only appears once the media stack has created it: wait on a fresh wipe.
-i=0
-while [ ! -d "$DL" ] && [ "$i" -lt 300 ]; do
-	sleep 2
-	i=$((i + 1))
+# only appears once the media stack has created it (on a fresh wipe, after
+# setup). Wait for it however long the first unlock takes: this runs in the
+# background, and a time limit made a late unlock skip the copy until the
+# next boot.
+while [ ! -d "$DL" ]; do
+	sleep 5
 done
-[ -d "$DL" ] || exit 0
 mkdir -p "$STATE" "$DST" || exit 0
 
 # Match Download's owner, or the media stack (and so file managers) may not be
