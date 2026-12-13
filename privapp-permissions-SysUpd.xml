@@ -10,7 +10,10 @@
   this keeps them as they run today. Generated 2026-11-10 from aapt2 dump
   permissions vs the phone's privapp-permissions xml. 2026-12-03: also covers
   sunfish (~/extraAPKs/sunfish/ SysUpd_*), plus the permissions the 12-03
-  versions added on either phone.
+  versions added on either phone. 2026-12-12: + PERSONAL_CONTEXT_WRITE_SETTINGS
+  (restore), a platform permission only from A17 -- without it a non-updated
+  GoogleRestore makes system_server throw, zygote dies 4x, init reboots to the
+  bootloader.
 -->
 <permissions>
     <privapp-permissions package="com.google.android.apps.carrier.carrierwifi">
@@ -25,6 +28,7 @@
         <permission name="android.permission.MODIFY_PHONE_STATE"/>
         <permission name="android.permission.READ_WIFI_CREDENTIAL"/>
         <permission name="android.permission.START_ACTIVITIES_FROM_BACKGROUND"/>
+        <permission name="android.permission.PERSONAL_CONTEXT_WRITE_SETTINGS"/>
     </privapp-permissions>
     <privapp-permissions package="com.google.android.apps.wellbeing">
         <permission name="android.permission.REBOOT"/>
