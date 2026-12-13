@@ -36,8 +36,6 @@ TREES=(
     /home/android/evo-11.9/device/google/sunfish/prebuilts/extra-apps
     /home/android/evo-11.9/device/google/crosshatch/prebuilts/extra-apps
     /home/android/evo-11.9/device/xiaomi/lmi/extra-apps
-    /home/android/lin22/device/google/crosshatch/prebuilts/extra-apps
-    /home/android/lin22/device/xiaomi/lmi/extra-apps
     /home/android/lin23/device/xiaomi/lmi/extra-apps
     /home/android/lin23/device/google/crosshatch/prebuilts/extra-apps
     /home/android/lin23/device/google/sunfish/prebuilts/extra-apps
@@ -86,7 +84,6 @@ is_uapi2() { local t; for t in "${UAPI2_TREES[@]}"; do [ "$t" = "$1" ] && return
 UAPI4_MANAGER=managers/KernelSUNext-uapi4.apk
 UAPI4_TREES=(
     /home/android/evo-11.9/device/xiaomi/lmi/extra-apps
-    /home/android/lin22/device/xiaomi/lmi/extra-apps
 )
 is_uapi4() { local t; for t in "${UAPI4_TREES[@]}"; do [ "$t" = "$1" ] && return 0; done; return 1; }
 
@@ -109,7 +106,7 @@ if pgrep -f "$BUILD_RE" >/dev/null 2>&1; then
 fi
 
 # A copy that is not in TREES never gets republished and silently goes stale.
-for root in /home/android/evo-11.9 /home/android/lin22 /home/android/lin23 /home/android/lin24; do
+for root in /home/android/evo-11.9 /home/android/lin23 /home/android/lin24; do
     find -L "$root/device" -mindepth 3 -maxdepth 4 -type d -name extra-apps 2>/dev/null
 done | while read -r found; do
     listed=0
