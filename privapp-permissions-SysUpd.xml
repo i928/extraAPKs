@@ -11,7 +11,7 @@
   permissions vs the phone's privapp-permissions xml. 2026-12-03: also covers
   sunfish (~/extraAPKs/sunfish/ SysUpd_*), plus the permissions the 12-03
   versions added on either phone. 2026-12-12: + PERSONAL_CONTEXT_WRITE_SETTINGS
-  (restore), a platform permission only from A17 -- without it a non-updated
+  (restore), a platform permission only from A17; without it a non-updated
   GoogleRestore makes system_server throw, zygote dies 4x, init reboots to the
   bootloader.
 -->
